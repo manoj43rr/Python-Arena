@@ -1,0 +1,698 @@
+<!-- Python Odyssey — The Road to 100,000 Trophies -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Odyssey — The Road to 100,000 Trophies</title>
+<style>
+:root{
+  --ink:#0f1116;        /* deep ink background */
+  --ink-2:#161a24;      /* panel */
+  --ink-3:#1f2533;      /* raised */
+  --vellum:#ece3cf;     /* parchment text */
+  --vellum-dim:#a99f86;
+  --gold:#e8b54b;       /* illuminated gold */
+  --gold-deep:#9a7320;
+  --serpent:#36d399;    /* electric python green — the single risk accent */
+  --serpent-deep:#0c6e4a;
+  --amethyst:#9d7bff;   /* side/secret */
+  --ember:#ff7a59;      /* boss */
+  --rule:#2a3142;
+  --locked:#3a3f4d;
+  --shadow:0 18px 40px -18px rgba(0,0,0,.8);
+  --disp:"Cinzel",Georgia,serif;
+  --body:"Spectral",Georgia,serif;
+  --ui:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+}
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Spectral:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(54,211,153,.06), transparent 60%),
+    radial-gradient(1000px 700px at -10% 110%, rgba(157,123,255,.06), transparent 60%),
+    var(--ink);
+  color:var(--vellum);
+  font-family:var(--body);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* ---------- top HUD ---------- */
+.hud{
+  position:sticky;top:0;z-index:50;
+  backdrop-filter:blur(10px);
+  background:linear-gradient(180deg, rgba(15,17,22,.95), rgba(15,17,22,.78));
+  border-bottom:1px solid var(--rule);
+}
+.hud-inner{display:flex;align-items:center;gap:18px;padding:12px 20px;max-width:1180px;margin:0 auto;flex-wrap:wrap}
+.crest{display:flex;align-items:center;gap:12px;margin-right:auto}
+.crest .glyph{
+  width:42px;height:42px;border-radius:11px;flex:0 0 auto;
+  background:radial-gradient(circle at 30% 25%, #2a3550, #11141d);
+  border:1px solid var(--gold-deep);
+  display:grid;place-items:center;box-shadow:inset 0 0 18px rgba(232,181,75,.25)
+}
+.crest .glyph svg{width:26px;height:26px}
+.crest h1{font-family:var(--disp);font-weight:900;font-size:15px;letter-spacing:.13em;margin:0;line-height:1}
+.crest p{font-family:var(--ui);font-size:10.5px;letter-spacing:.32em;color:var(--gold);margin:4px 0 0;text-transform:uppercase}
+
+.stat{font-family:var(--ui);text-align:right;min-width:74px}
+.stat .num{font-weight:600;font-size:15px;display:flex;align-items:center;gap:5px;justify-content:flex-end}
+.stat .lab{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--vellum-dim);margin-top:2px}
+.stat .num.gold{color:var(--gold)} .stat .num.serp{color:var(--serpent)} .stat .num.ame{color:var(--amethyst)}
+
+/* trophy meter */
+.meter{flex-basis:100%;margin-top:4px}
+.meter .bar{height:7px;border-radius:6px;background:#0a0c11;border:1px solid var(--rule);overflow:hidden;position:relative}
+.meter .fill{height:100%;width:0;background:linear-gradient(90deg,var(--serpent-deep),var(--serpent),var(--gold));transition:width .7s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 14px rgba(54,211,153,.5)}
+.meter .scale{display:flex;justify-content:space-between;font-family:var(--ui);font-size:9px;letter-spacing:.1em;color:var(--vellum-dim);margin-top:5px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:64px 0 30px;text-align:center;overflow:hidden}
+.hero .kicker{font-family:var(--ui);letter-spacing:.5em;text-transform:uppercase;font-size:11px;color:var(--gold)}
+.hero h2{font-family:var(--disp);font-weight:900;font-size:clamp(36px,7vw,76px);line-height:.98;margin:14px 0 0;letter-spacing:.02em}
+.hero h2 .em{color:var(--serpent);text-shadow:0 0 40px rgba(54,211,153,.35)}
+.hero .road{font-family:var(--body);font-style:italic;font-size:clamp(15px,2.4vw,22px);color:var(--vellum-dim);margin:14px 0 0}
+.hero .sub{font-family:var(--ui);max-width:560px;margin:22px auto 0;color:var(--vellum-dim);font-size:14px;line-height:1.6}
+.serpent-bg{position:absolute;inset:0;pointer-events:none;opacity:.5}
+.serpent-bg path{fill:none;stroke:var(--rule);stroke-width:1.2}
+
+.progress-pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:26px 0 0}
+.pill{font-family:var(--ui);font-size:11px;letter-spacing:.05em;border:1px solid var(--rule);background:var(--ink-2);
+  padding:8px 14px;border-radius:30px;display:flex;align-items:center;gap:7px}
+.pill b{font-weight:600}
+
+/* ---------- arena map ---------- */
+.section-head{display:flex;align-items:baseline;gap:14px;margin:54px 0 10px}
+.section-head .n{font-family:var(--disp);font-size:13px;color:var(--gold);letter-spacing:.2em}
+.section-head h3{font-family:var(--disp);font-weight:700;font-size:24px;margin:0;letter-spacing:.04em}
+.section-head .line{flex:1;height:1px;background:linear-gradient(90deg,var(--rule),transparent)}
+
+.road-rail{position:relative;padding:14px 0 40px}
+.arena{
+  position:relative;display:grid;grid-template-columns:64px 1fr;gap:18px;
+  padding:14px 0;
+}
+.arena .spine{position:relative;display:flex;flex-direction:column;align-items:center}
+.arena .node{
+  width:54px;height:54px;border-radius:16px;flex:0 0 auto;cursor:pointer;
+  display:grid;place-items:center;position:relative;
+  background:var(--ink-3);border:1.5px solid var(--rule);
+  font-family:var(--disp);font-weight:900;font-size:18px;color:var(--vellum-dim);
+  transition:transform .2s, box-shadow .2s, border-color .2s;
+}
+.arena .node:hover{transform:translateY(-2px) scale(1.04)}
+.arena .node.done{border-color:var(--serpent);color:var(--serpent);box-shadow:0 0 0 3px rgba(54,211,153,.12),0 0 24px rgba(54,211,153,.25);background:radial-gradient(circle at 30% 25%,#13362a,#0e1a16)}
+.arena .node.active{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 3px rgba(232,181,75,.14),0 0 22px rgba(232,181,75,.25)}
+.arena .node.locked{opacity:.5;cursor:not-allowed}
+.arena .node .lock{position:absolute;right:-4px;bottom:-4px;font-size:13px;background:var(--ink);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;border:1px solid var(--rule)}
+.arena .connector{width:2px;flex:1;background:linear-gradient(var(--rule),var(--rule));min-height:18px}
+.arena .connector.done{background:linear-gradient(var(--serpent),var(--serpent-deep))}
+
+.arena .card{
+  background:linear-gradient(180deg,var(--ink-2),var(--ink));
+  border:1px solid var(--rule);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;cursor:pointer;transition:border-color .2s,transform .2s
+}
+.arena .card:hover{border-color:var(--gold-deep);transform:translateY(-1px)}
+.arena .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent,var(--rule))}
+.arena .card .titlerow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.arena .card .biome{font-family:var(--ui);font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent,var(--gold))}
+.arena .card h4{font-family:var(--disp);font-weight:700;font-size:19px;margin:3px 0 0;letter-spacing:.02em}
+.arena .card .blurb{font-size:13.5px;color:var(--vellum-dim);margin:9px 0 0;line-height:1.55;max-width:62ch}
+.arena .card .meta{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0 0}
+.tag{font-family:var(--ui);font-size:10.5px;letter-spacing:.04em;padding:4px 9px;border-radius:20px;border:1px solid var(--rule);background:#0c0f15;display:flex;align-items:center;gap:5px}
+.tag.core{color:var(--vellum)} .tag.boss{color:var(--ember);border-color:#5a2e22}
+.tag.trophy{color:var(--gold);border-color:var(--gold-deep)}
+.arena .card .bossline{margin:13px 0 0;font-family:var(--ui);font-size:11.5px;color:var(--ember);display:flex;align-items:center;gap:7px;letter-spacing:.03em}
+.arena .card .mini-prog{margin:14px 0 0;height:5px;border-radius:4px;background:#0a0c11;overflow:hidden;border:1px solid var(--rule)}
+.arena .card .mini-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--accent,var(--serpent)),var(--gold));width:0;transition:width .5s}
+.arena .card .quest-count{font-family:var(--ui);font-size:10.5px;color:var(--vellum-dim);margin:7px 0 0;letter-spacing:.05em}
+
+/* ---------- modal ---------- */
+.scrim{position:fixed;inset:0;z-index:100;background:rgba(6,8,12,.72);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:30px 16px;overflow-y:auto}
+.scrim.open{display:flex}
+.codex{
+  width:min(860px,100%);background:linear-gradient(180deg,#141821,#0e1117);
+  border:1px solid var(--gold-deep);border-radius:20px;box-shadow:0 40px 120px -30px #000;
+  animation:rise .35s cubic-bezier(.2,.8,.2,1)
+}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+.codex-top{position:relative;padding:26px 28px 22px;border-bottom:1px solid var(--rule);
+  background:radial-gradient(700px 200px at 80% -40%,rgba(232,181,75,.1),transparent)}
+.codex-top .close{position:absolute;top:16px;right:18px;width:34px;height:34px;border-radius:9px;border:1px solid var(--rule);background:var(--ink-3);color:var(--vellum-dim);cursor:pointer;font-size:18px;font-family:var(--ui)}
+.codex-top .close:hover{color:var(--vellum);border-color:var(--gold-deep)}
+.codex-top .biome{font-family:var(--ui);font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.codex-top h3{font-family:var(--disp);font-weight:900;font-size:30px;margin:6px 0 0;letter-spacing:.02em}
+.codex-top .story{font-style:italic;color:var(--vellum-dim);margin:12px 0 0;line-height:1.6;max-width:64ch;font-size:14.5px}
+.codex-top .rewards{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+.rw{font-family:var(--ui);font-size:11px;padding:6px 11px;border-radius:8px;border:1px solid var(--rule);background:#0b0e14;display:flex;align-items:center;gap:6px;letter-spacing:.04em}
+.rw.t{color:var(--gold);border-color:var(--gold-deep)} .rw.x{color:var(--serpent);border-color:var(--serpent-deep)} .rw.s{color:var(--amethyst);border-color:#4a3a7a} .rw.d{color:var(--vellum)}
+
+.codex-body{padding:8px 28px 26px}
+.quest{border-bottom:1px solid var(--rule);padding:18px 0}
+.quest:last-child{border-bottom:none}
+.quest .qhead{display:flex;align-items:center;gap:12px;cursor:pointer}
+.quest .qcheck{width:26px;height:26px;border-radius:8px;border:1.5px solid var(--rule);flex:0 0 auto;display:grid;place-items:center;background:#0b0e14;color:transparent;transition:.2s;font-size:15px}
+.quest.done .qcheck{background:var(--serpent);border-color:var(--serpent);color:#06281c}
+.quest .qtype{font-family:var(--ui);font-size:9px;letter-spacing:.2em;text-transform:uppercase;padding:3px 7px;border-radius:5px;border:1px solid var(--rule);color:var(--vellum-dim)}
+.quest .qtype.boss{color:var(--ember);border-color:#5a2e22}
+.quest .qtype.side{color:var(--amethyst);border-color:#4a3a7a}
+.quest .qtype.secret{color:var(--gold);border-color:var(--gold-deep)}
+.quest .qname{font-family:var(--disp);font-weight:700;font-size:16.5px;flex:1;letter-spacing:.02em}
+.quest.done .qname{color:var(--vellum-dim);text-decoration:line-through;text-decoration-color:var(--serpent-deep)}
+.quest .qtroph{font-family:var(--ui);font-size:11.5px;color:var(--gold);white-space:nowrap}
+.quest .qmeta{font-family:var(--ui);font-size:11px;color:var(--vellum-dim);margin:8px 0 0 38px;display:flex;gap:14px;flex-wrap:wrap}
+.quest .qmeta b{color:var(--vellum);font-weight:600}
+.stars{color:var(--gold);letter-spacing:1px}
+
+/* expandable detail */
+.qdetail{margin:12px 0 0 38px;display:none;font-size:13.5px;line-height:1.6;color:var(--vellum)}
+.quest.expanded .qdetail{display:block}
+.qdetail h6{font-family:var(--ui);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin:16px 0 6px}
+.qdetail ul{margin:4px 0;padding-left:18px} .qdetail li{margin:4px 0}
+.qdetail .why{color:var(--vellum-dim);font-style:italic}
+.qdetail code{background:#0a0c11;border:1px solid var(--rule);border-radius:5px;padding:1px 6px;font-size:12px;color:var(--serpent)}
+.qdetail .mission{background:#0c0f15;border:1px solid var(--rule);border-left:3px solid var(--accent,var(--serpent));border-radius:8px;padding:10px 12px;margin:7px 0;font-size:13px}
+.qdetail .mission b{font-family:var(--ui);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:3px}
+.expand-hint{font-family:var(--ui);font-size:10.5px;color:var(--vellum-dim);margin:7px 0 0 38px;letter-spacing:.04em;cursor:pointer}
+.expand-hint:hover{color:var(--gold)}
+
+/* achievements drawer */
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0 0}
+.ach{background:var(--ink-2);border:1px solid var(--rule);border-radius:13px;padding:14px;text-align:center;opacity:.45;transition:.3s;position:relative}
+.ach.got{opacity:1;border-color:var(--gold-deep);background:radial-gradient(circle at 50% 0%,rgba(232,181,75,.1),var(--ink-2))}
+.ach .ic{font-size:26px} .ach .nm{font-family:var(--disp);font-weight:700;font-size:13px;margin:6px 0 0}
+.ach .ds{font-family:var(--ui);font-size:10px;color:var(--vellum-dim);margin:4px 0 0;line-height:1.4}
+.ach.got .seal{position:absolute;top:8px;right:9px;color:var(--serpent);font-size:13px}
+
+/* spec / template panel */
+.spec{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:16px 0 0}
+.spec .s{background:var(--ink-2);border:1px solid var(--rule);border-radius:12px;padding:13px 15px}
+.spec .s .num{font-family:var(--disp);color:var(--gold);font-weight:900;font-size:13px}
+.spec .s h5{font-family:var(--ui);font-weight:600;font-size:12.5px;margin:4px 0 0;letter-spacing:.02em}
+.spec .s p{font-family:var(--ui);font-size:11px;color:var(--vellum-dim);margin:5px 0 0;line-height:1.45}
+
+footer{border-top:1px solid var(--rule);margin-top:60px;padding:28px 0 50px;text-align:center}
+footer p{font-family:var(--ui);font-size:11px;color:var(--vellum-dim);letter-spacing:.06em}
+.reset{font-family:var(--ui);font-size:11px;color:var(--vellum-dim);background:none;border:1px solid var(--rule);border-radius:8px;padding:7px 14px;cursor:pointer;margin-top:14px}
+.reset:hover{border-color:var(--ember);color:var(--ember)}
+
+/* toast */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(140%);z-index:200;
+  background:linear-gradient(180deg,#1a2030,#11141d);border:1px solid var(--gold);border-radius:14px;
+  padding:14px 20px;box-shadow:0 20px 50px -10px #000;display:flex;align-items:center;gap:12px;transition:transform .45s cubic-bezier(.2,.9,.2,1);min-width:240px}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast .ic{font-size:24px}
+.toast .tx b{font-family:var(--disp);font-size:14px;display:block} .toast .tx span{font-family:var(--ui);font-size:11px;color:var(--gold)}
+
+@media(max-width:680px){
+  .arena{grid-template-columns:48px 1fr;gap:12px}
+  .arena .node{width:46px;height:46px;font-size:15px}
+  .stat{min-width:60px}
+  .hud-inner{gap:12px}
+  .crest p{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<!-- ============ HUD ============ -->
+<div class="hud">
+  <div class="hud-inner">
+    <div class="crest">
+      <div class="glyph"><svg viewBox="0 0 24 24"><path fill="#36d399" d="M11 2c-3 0-3 2-3 3v2h6v1H6S3 8 3 12s3 4 3 4h2v-3c0-2 1-3 3-3h4c2 0 3-1 3-3V5s0-3-5-3zm-2 2.2a.9.9 0 110 1.8.9.9 0 010-1.8z"/><path fill="#e8b54b" d="M13 22c3 0 3-2 3-3v-2h-6v-1h6s3 0 3-4-3-4-3-4h-2v3c0 2-1 3-3 3H7c-2 0-3 1-3 3v2s0 3 5 3zm2-2.2a.9.9 0 110-1.8.9.9 0 010 1.8z"/></svg></div>
+      <div><h1>PYTHON ODYSSEY</h1><p>The Road to 100,000 Trophies</p></div>
+    </div>
+    <div class="stat"><div class="num gold">🏆 <span id="hud-troph">0</span></div><div class="lab">Trophies</div></div>
+    <div class="stat"><div class="num serp">⚔ Lv <span id="hud-lvl">1</span></div><div class="lab">Coder Level</div></div>
+    <div class="stat"><div class="num ame">⚡ <span id="hud-sp">0</span></div><div class="lab">Skill Pts</div></div>
+    <div class="stat"><div class="num">🏅 <span id="hud-badge">0</span></div><div class="lab">Badges</div></div>
+    <div class="meter">
+      <div class="bar"><div class="fill" id="troph-fill"></div></div>
+      <div class="scale"><span>0</span><span>25k</span><span>50k</span><span>75k</span><span>🏆 100,000</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ HERO ============ -->
+<div class="hero">
+  <svg class="serpent-bg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice">
+    <path d="M-50 200 C200 80 350 320 600 200 S1000 80 1250 200"/>
+    <path d="M-50 260 C250 360 400 60 650 240 S1050 380 1250 220"/>
+  </svg>
+  <div class="wrap">
+    <div class="kicker">A Game-Inspired Learning Ecosystem</div>
+    <h2>From Zero to <span class="em">Python Legend</span></h2>
+    <div class="road">"Every concept a quest. Every project a boss. Every trophy a step toward 100,000."</div>
+    <p class="sub">Fifteen Arenas. A respected dependency tree where no concept appears before its prerequisite. Four parallel progressions running at once — climb the road, not a checklist.</p>
+    <div class="progress-pills">
+      <div class="pill">🏆 <b id="p-troph">0</b> / 100,000 trophies</div>
+      <div class="pill">🗺 <b id="p-arena">0</b> / 15 arenas cleared</div>
+      <div class="pill">📜 <b id="p-quest">0</b> quests completed</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FOUR PROGRESSIONS ============ -->
+<div class="wrap">
+  <div class="section-head"><span class="n">I</span><h3>Four Parallel Progressions</h3><div class="line"></div></div>
+  <div class="spec">
+    <div class="s"><div class="num">🏆</div><h5>Trophies</h5><p>Earned per quest by difficulty — 100 (Easy) up to 10,000 (Final Boss). The master meter toward 100k.</p></div>
+    <div class="s"><div class="num">⭐</div><h5>XP & Levels</h5><p>Personal level 1 → 100. Every 1,000 XP is a level. Higher levels unlock cosmetic titles and gated quests.</p></div>
+    <div class="s"><div class="num">⚡</div><h5>Skill Points</h5><p>Granted on major bosses. Spend on specialization branches: Automation, Data, Web, AI, Game Dev.</p></div>
+    <div class="s"><div class="num">🏅</div><h5>Badges & Titles</h5><p>Bug Hunter, Regex Wizard, API Explorer, OOP Architect — and ultimately the title Python Legend.</p></div>
+  </div>
+</div>
+
+<!-- ============ THE ROAD ============ -->
+<div class="wrap">
+  <div class="section-head"><span class="n">II</span><h3>The Trophy Road · 15 Arenas</h3><div class="line"></div></div>
+  <div class="road-rail" id="road"></div>
+</div>
+
+<!-- ============ ACHIEVEMENTS ============ -->
+<div class="wrap">
+  <div class="section-head"><span class="n">III</span><h3>Hall of Achievements</h3><div class="line"></div></div>
+  <div class="ach-grid" id="ach-grid"></div>
+</div>
+
+<!-- ============ QUEST TEMPLATE ============ -->
+<div class="wrap">
+  <div class="section-head"><span class="n">IV</span><h3>The 25-Part Quest Codex</h3><div class="line"></div></div>
+  <p style="font-family:var(--ui);font-size:13px;color:var(--vellum-dim);max-width:64ch;margin:6px 0 0;line-height:1.6">Every quest node — open one on the road to see it live — is authored against this fixed template. It's what keeps a quest from being a flashcard: lore, theory, missions, bosses, interview prep, and a mastery checklist.</p>
+  <div class="spec" id="template-grid"></div>
+</div>
+
+<footer>
+  <p>Python Odyssey · A self-contained prototype of the learning ecosystem · Progress saved on this device</p>
+  <button class="reset" id="reset">⟲ Reset all progress</button>
+</footer>
+
+<div class="scrim" id="scrim"><div class="codex" id="codex"></div></div>
+<div class="toast" id="toast"><div class="ic">🏆</div><div class="tx"><b id="toast-t">Quest complete</b><span id="toast-s">+250 trophies</span></div></div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const TROPHY={easy:100,medium:250,hard:500,mini:1000,arena:3000,legend:5000,final:10000};
+const TYPECOLOR={core:'var(--serpent)',practice:'var(--gold)',boss:'var(--ember)',side:'var(--amethyst)',secret:'var(--gold)'};
+
+// A representative, dependency-ordered quest chain per arena.
+// q() helper: [name, type, tier, stars, time]
+const A=(id,n,biome,blurb,accent,boss,quests)=>({id,n,biome,blurb,accent,boss,quests});
+const q=(name,type,tier,stars,time,detail)=>({name,type,tier,stars,time,detail});
+
+const VARS_DETAIL={
+ story:"The villagers of Rookie Village store magical objects inside enchanted containers called Variables. Learn to name and fill them, and the village's relics are yours to command.",
+ objectives:["Declare and reassign variables","Understand dynamic typing","Use descriptive, PEP8-friendly names"],
+ why:"Every program that remembers anything — game scores, bank balances, sensor readings — leans on variables.",
+ syntax:"<code>name = value</code> — Python infers the type. <code>score = 0</code>, <code>player = \"Aria\"</code>.",
+ mistakes:["Using a value before assigning it (<code>NameError</code>) — runs top to bottom.","Naming a variable <code>list</code> or <code>str</code>, shadowing built-ins.","Confusing <code>=</code> (assign) with <code>==</code> (compare)."],
+ best:["Meaningful names: <code>total_trophies</code> not <code>t</code>","snake_case per PEP8","No magic numbers — name them"],
+ missions:[["Mission 1","Create three variables: a name, an age, a flag."],["Mission 2","Swap two variables without a temp using tuple unpacking."],["Mission 3","Build a Temperature Converter (°C ↔ °F)."],["Mission 4","Compute a Student Report Card average."]],
+ interview:["What does dynamic typing mean in Python?","Are variables passed by value or reference?"],
+ checklist:["I can declare & reassign","I can swap without a temp","I can explain dynamic typing to someone else"]
+};
+
+const ARENAS=[
+ A(1,"Rookie Village","Fundamentals","Where every coder is born. Print to the world, store relics in variables, bend numbers and text to your will.","var(--serpent)","Boss: Smart Calculator",[
+   q("First Light: print()","core","easy",1,"1h"),
+   q("Variables","core","easy",2,"2h",VARS_DETAIL),
+   q("Data Types","core","easy",2,"2h"),
+   q("Operators","core","easy",2,"1.5h"),
+   q("User Input","core","easy",1,"1h"),
+   q("String Forge","practice","medium",3,"2h"),
+   q("Number Trials","practice","medium",2,"1.5h"),
+   q("⚔ Smart Calculator","boss","arena",4,"4h"),
+   q("Hidden: One-Line Quine","secret","hard",5,"?"),
+ ]),
+ A(2,"Logic Kingdom","Control Flow","The realm bends to those who can decide. Master conditions and loops to command the kingdom's gates.","var(--gold)","Boss: ATM Simulator",[
+   q("Booleans & Truth","core","easy",2,"1.5h"),
+   q("if / elif / else","core","medium",3,"2h"),
+   q("while Loops","core","medium",3,"2h"),
+   q("for Loops & range()","core","medium",3,"2h"),
+   q("break / continue","core","medium",2,"1h"),
+   q("Pattern Drills","practice","medium",3,"2h"),
+   q("FizzBuzz Trial","practice","medium",3,"1h"),
+   q("⚔ ATM Simulator","boss","arena",4,"4h"),
+   q("Hidden: Collatz Climb","secret","hard",5,"?"),
+ ]),
+ A(3,"Collection Forest","Data Structures","Beneath the canopy live lists, tuples, sets and dicts — the creatures that hold many things at once.","var(--serpent)","Boss: Library Management",[
+   q("Lists","core","medium",3,"2h"),
+   q("List Slicing & Methods","core","medium",3,"2h"),
+   q("Tuples","core","easy",2,"1h"),
+   q("Sets","core","medium",2,"1.5h"),
+   q("Dictionaries","core","medium",4,"2.5h"),
+   q("Comprehensions","practice","hard",4,"2h"),
+   q("Nested Structures","practice","hard",4,"2h"),
+   q("⚔ Library Management","boss","arena",4,"5h"),
+   q("Hidden: JSON Cartographer","secret","hard",5,"?"),
+ ]),
+ A(4,"Function Mountains","Functions","Climb the peaks where logic is packaged into reusable spells called functions.","var(--gold)","Boss: Banking System",[
+   q("Defining Functions","core","medium",3,"2h"),
+   q("Arguments & Returns","core","medium",3,"2h"),
+   q("*args / **kwargs","core","hard",4,"2h"),
+   q("Scope & Closures","core","hard",4,"2.5h"),
+   q("Lambdas","core","medium",3,"1.5h"),
+   q("Recursion","practice","hard",5,"2.5h"),
+   q("Decorators (intro)","practice","hard",5,"2h"),
+   q("⚔ Banking System","boss","arena",4,"5h"),
+   q("Hidden: Memoized Fibonacci","secret","hard",5,"?"),
+ ]),
+ A(5,"File Dungeon","I/O & Errors","Descend into the dungeon of files and exceptions. Read the scrolls, write your own, and survive the traps.","var(--serpent)","Boss: Expense Tracker",[
+   q("Reading Files","core","medium",3,"2h"),
+   q("Writing & Appending","core","medium",3,"1.5h"),
+   q("Context Managers (with)","core","medium",3,"1.5h"),
+   q("CSV & JSON","core","hard",4,"2.5h"),
+   q("Exceptions: try/except","core","hard",4,"2h"),
+   q("Custom Exceptions","practice","hard",4,"1.5h"),
+   q("Logging","practice","medium",3,"1.5h"),
+   q("⚔ Expense Tracker","boss","arena",4,"5h"),
+   q("Hidden: Crash-Safe Saver","secret","hard",5,"?"),
+ ]),
+ A(6,"OOP Kingdom","Objects","Forge classes, raise blueprints into living objects, and inherit the powers of your ancestors.","var(--gold)","Boss: Hospital Management",[
+   q("Classes & Objects","core","hard",4,"2.5h"),
+   q("Attributes & Methods","core","medium",3,"2h"),
+   q("__init__ & self","core","medium",3,"1.5h"),
+   q("Inheritance","core","hard",4,"2.5h"),
+   q("Polymorphism","core","hard",4,"2h"),
+   q("Dunder Methods","practice","hard",5,"2h"),
+   q("Dataclasses","practice","medium",3,"1.5h"),
+   q("⚔ Hospital Management","boss","arena",4,"6h"),
+   q("Hidden: Mini ORM","secret","legend",5,"?"),
+ ]),
+ A(7,"Data Structure Desert","DS Mastery","Cross the dunes of stacks, queues, trees and graphs — the bones beneath every fast program.","var(--serpent)","Boss: Browser History",[
+   q("Stacks & Queues","core","hard",4,"2.5h"),
+   q("Linked Lists","core","hard",5,"3h"),
+   q("Hash Maps Deep Dive","core","hard",4,"2h"),
+   q("Trees","core","hard",5,"3h"),
+   q("Graphs","core","hard",5,"3h"),
+   q("Heaps & Priority Queues","practice","hard",5,"2.5h"),
+   q("⚔ Browser History","boss","arena",4,"5h"),
+   q("Hidden: LRU Cache","secret","legend",5,"?"),
+ ]),
+ A(8,"Algorithm Volcano","Algorithms","Where pressure forges efficiency. Sort, search, and recurse through molten complexity.","var(--ember)","Boss: Sudoku Solver",[
+   q("Big-O Notation","core","hard",4,"2h"),
+   q("Searching","core","medium",3,"2h"),
+   q("Sorting Algorithms","core","hard",5,"3h"),
+   q("Recursion & Backtracking","core","hard",5,"3h"),
+   q("Dynamic Programming","core","hard",5,"3.5h"),
+   q("Greedy & Two-Pointer","practice","hard",5,"2.5h"),
+   q("⚔ Sudoku Solver","boss","legend",5,"6h"),
+   q("Hidden: N-Queens","secret","legend",5,"?"),
+ ]),
+ A(9,"Python Magic Academy","Pythonic Power","Learn the arcane arts: generators, iterators, regex, and the deep magic that makes code feel like wizardry.","var(--amethyst)","Boss: CLI Password Manager",[
+   q("Iterators & Generators","core","hard",5,"2.5h"),
+   q("Decorators (advanced)","core","hard",5,"2.5h"),
+   q("Context Managers (custom)","core","hard",4,"2h"),
+   q("Regex","core","hard",5,"3h"),
+   q("Typing & Annotations","core","medium",3,"1.5h"),
+   q("itertools & functools","practice","hard",4,"2h"),
+   q("⚔ CLI Password Manager","boss","arena",4,"6h"),
+   q("Hidden: Custom Metaclass","secret","legend",5,"?"),
+ ]),
+ A(10,"Automation Island","Automation","An island of repetitive toil — automate it all. Scripts, scrapers, schedulers do your bidding.","var(--serpent)","Boss: Website Automation",[
+   q("os, sys, pathlib","core","medium",3,"2h"),
+   q("subprocess & shell","core","medium",3,"1.5h"),
+   q("Web Scraping (requests/bs4)","core","hard",4,"3h"),
+   q("Browser Automation (Selenium)","core","hard",5,"3h"),
+   q("Scheduling & cron","core","medium",3,"1.5h"),
+   q("Working with APIs","practice","hard",4,"2.5h"),
+   q("⚔ Website Automation","boss","arena",4,"6h"),
+   q("Hidden: Self-Updating Bot","secret","legend",5,"?"),
+ ]),
+ A(11,"Data Science Valley","Data Science","A fertile valley of numbers. Wrangle with NumPy & pandas, then teach machines to predict.","var(--gold)","Boss: Insurance Prediction",[
+   q("NumPy Foundations","core","hard",4,"2.5h"),
+   q("pandas DataFrames","core","hard",5,"3h"),
+   q("Data Cleaning","core","hard",4,"2.5h"),
+   q("Visualization (matplotlib)","core","medium",3,"2h"),
+   q("Stats Essentials","core","hard",4,"2.5h"),
+   q("Intro ML (scikit-learn)","core","hard",5,"3.5h"),
+   q("⚔ Insurance Prediction","boss","legend",5,"7h"),
+   q("Hidden: Kaggle Submission","secret","legend",5,"?"),
+ ]),
+ A(12,"Backend Fortress","Web & APIs","Raise the fortress walls. Serve requests, design REST routes, and defend with auth.","var(--ember)","Boss: REST API",[
+   q("HTTP & Client/Server","core","medium",3,"2h"),
+   q("Flask / FastAPI Basics","core","hard",4,"3h"),
+   q("Routing & Request Handling","core","hard",4,"2.5h"),
+   q("Pydantic & Validation","core","medium",3,"2h"),
+   q("Auth & JWT","core","hard",5,"3h"),
+   q("Async (asyncio)","practice","hard",5,"3h"),
+   q("⚔ REST API","boss","legend",5,"7h"),
+   q("Hidden: Rate Limiter","secret","legend",5,"?"),
+ ]),
+ A(13,"Database City","Persistence","A city built on stored memory. Model schemas, write queries, and let an ORM speak SQL for you.","var(--serpent)","Boss: CRM Database",[
+   q("SQL Foundations","core","hard",4,"3h"),
+   q("Joins & Aggregates","core","hard",4,"2.5h"),
+   q("SQLite with Python","core","medium",3,"2h"),
+   q("ORMs (SQLAlchemy)","core","hard",5,"3h"),
+   q("Migrations","core","medium",3,"1.5h"),
+   q("Indexing & Performance","practice","hard",4,"2h"),
+   q("⚔ CRM Database","boss","arena",4,"6h"),
+   q("Hidden: Query Profiler","secret","legend",5,"?"),
+ ]),
+ A(14,"Software Engineering HQ","Pro Workflow","Headquarters of the craft. Test, package, containerize, and ship like a professional team.","var(--gold)","Boss: Docker Deployment",[
+   q("Git & Branching","core","medium",3,"2.5h"),
+   q("Virtual Environments & Packaging","core","medium",3,"2h"),
+   q("Testing (pytest)","core","hard",4,"3h"),
+   q("Refactoring & Clean Code","core","hard",4,"2.5h"),
+   q("CI/CD Pipelines","core","hard",4,"2.5h"),
+   q("Docker & Containers","core","hard",5,"3h"),
+   q("⚔ Docker Deployment","boss","legend",5,"7h"),
+   q("Hidden: Open-Source PR","secret","legend",5,"?"),
+ ]),
+ A(15,"Python Legend Arena","Mastery","The final arena. Integrate everything into a production-ready platform and earn the title.","var(--ember)","Final Boss: Production Platform",[
+   q("System Design","core","hard",5,"4h"),
+   q("Scalability & Caching","core","hard",5,"3h"),
+   q("Observability & Monitoring","core","hard",4,"2.5h"),
+   q("AI Integration (LLM APIs)","core","hard",5,"3.5h"),
+   q("Security Hardening","core","hard",5,"3h"),
+   q("Career & Interview Forge","practice","hard",4,"3h"),
+   q("👑 Production-Ready Platform","boss","final",5,"15h"),
+   q("Hidden: Ship to Real Users","secret","legend",5,"?"),
+ ]),
+];
+
+const ACHIEVEMENTS=[
+ ["🖨","First Print","Run your first print()"],["⚙","First Function","Define a function"],
+ ["🔁","Loop Master","Clear Logic Kingdom"],["📚","Dictionary Collector","Master dictionaries"],
+ ["🏛","Class Creator","Build your first class"],["👑","Inheritance Lord","Clear OOP Kingdom"],
+ ["🪄","Regex Wizard","Tame regular expressions"],["🥷","Automation Ninja","Clear Automation Island"],
+ ["🎯","API Hunter","Ship a REST API"],["🗄","Database Architect","Clear Database City"],
+ ["🐛","Bug Hunter","Complete 10 debugging missions"],["🐍","Python Legend","Reach 100,000 trophies"],
+];
+
+const TEMPLATE=[
+ "Quest Name","Trophy Reward","XP Reward","Difficulty","Estimated Time","Story",
+ "Learning Objectives","Why This Matters","Prerequisites","Skills Unlocked","Theory","Syntax",
+ "Common Mistakes","Best Practices","Mini Missions","Side Quests","Mini Boss","Arena Boss",
+ "Practice Problems","Debugging Missions","Hidden Achievement","Real-World Uses",
+ "Interview Questions","Reflection Questions","Completion Checklist"
+];
+const TEMPLATE_DESC=[
+ "The concept, themed as a quest.","By difficulty: 100→10,000.","Feeds your level 1→100.","⭐ 1–5 stars.","Honest time budget.",
+ "In-world lore that frames the idea.","What you'll understand after.","Where it lives in real software.","Quests required first.","What unlocks next.",
+ "Beginner→advanced, with analogies.","Careful syntax breakdown.","Wrong examples + why + fix.","PEP8, readability, industry norms.","Escalating exercises, each awards XP.",
+ "Optional bonus-trophy challenges.","Small project, learned concepts only.","Larger end-of-arena project.","Easy/Medium/Hard/Challenge + thinking.","Broken code to repair.",
+ "Secret bonus-trophy objective.","Professional applications.","Beginner-friendly questions.","Can you explain / build / teach it?","Checkboxes confirming mastery."
+];
+
+/* ---------------- STATE ---------------- */
+const KEY='python-odyssey-v1';
+let done=JSON.parse(localStorage.getItem(KEY)||'{}');
+const qid=(a,i)=>`${a}.${i}`;
+
+/* ---------------- RENDER ROAD ---------------- */
+function arenaCleared(ar){return ar.quests.every((_,i)=>done[qid(ar.id,i)])}
+function arenaUnlocked(idx){return idx===0||arenaCleared(ARENAS[idx-1])}
+function arenaProgress(ar){const t=ar.quests.length;const d=ar.quests.filter((_,i)=>done[qid(ar.id,i)]).length;return{d,t,pct:Math.round(d/t*100)}}
+
+function renderRoad(){
+ const road=document.getElementById('road');road.innerHTML='';
+ ARENAS.forEach((ar,idx)=>{
+  const unlocked=arenaUnlocked(idx),cleared=arenaCleared(ar),pr=arenaProgress(ar);
+  const el=document.createElement('div');el.className='arena';el.style.setProperty('--accent',ar.accent);
+  const nodeCls=cleared?'done':(unlocked&&pr.d>0?'active':(unlocked?'':'locked'));
+  el.innerHTML=`
+   <div class="spine">
+     <div class="node ${nodeCls}" data-arena="${idx}">${cleared?'✓':ar.id}${!unlocked?'<span class="lock">🔒</span>':''}</div>
+     ${idx<ARENAS.length-1?`<div class="connector ${cleared?'done':''}"></div>`:''}
+   </div>
+   <div class="card" data-arena="${idx}" style="${!unlocked?'opacity:.55':''}">
+     <div class="titlerow"><span class="biome">Arena ${ar.id} · ${ar.biome}</span></div>
+     <h4>${ar.n}</h4>
+     <p class="blurb">${ar.blurb}</p>
+     <div class="meta">
+       <span class="tag core">📜 ${ar.quests.length} quests</span>
+       <span class="tag trophy">🏆 ${ar.quests.reduce((s,q)=>s+TROPHY[q.tier],0).toLocaleString()}</span>
+       ${!unlocked?'<span class="tag">🔒 Locked — clear previous arena</span>':''}
+     </div>
+     <div class="bossline">⚔ ${ar.boss}</div>
+     <div class="mini-prog"><i style="width:${pr.pct}%"></i></div>
+     <div class="quest-count">${pr.d} / ${pr.t} quests cleared · ${pr.pct}%</div>
+   </div>`;
+  road.appendChild(el);
+ });
+ // bind
+ road.querySelectorAll('[data-arena]').forEach(n=>n.addEventListener('click',()=>{
+   const idx=+n.dataset.arena; if(arenaUnlocked(idx)) openCodex(idx);
+ }));
+}
+
+/* ---------------- CODEX MODAL ---------------- */
+function openCodex(idx){
+ const ar=ARENAS[idx];const codex=document.getElementById('codex');
+ codex.style.setProperty('--accent',ar.accent);
+ const totalT=ar.quests.reduce((s,q)=>s+TROPHY[q.tier],0);
+ codex.innerHTML=`
+  <div class="codex-top">
+    <button class="close" id="cx-close">✕</button>
+    <div class="biome">Arena ${ar.id} · ${ar.biome}</div>
+    <h3>${ar.n}</h3>
+    <p class="story">${ar.blurb}</p>
+    <div class="rewards">
+      <span class="rw t">🏆 ${totalT.toLocaleString()} trophies</span>
+      <span class="rw x">⭐ ${(totalT/2).toLocaleString()} XP</span>
+      <span class="rw d">⚔ ${ar.boss}</span>
+    </div>
+  </div>
+  <div class="codex-body" id="cx-body"></div>`;
+ const body=codex.querySelector('#cx-body');
+ ar.quests.forEach((qu,i)=>{
+   const id=qid(ar.id,i),isDone=!!done[id];
+   const wrap=document.createElement('div');
+   wrap.className='quest'+(isDone?' done':'');wrap.dataset.id=id;wrap.dataset.tier=qu.tier;
+   wrap.style.setProperty('--accent',ar.accent);
+   wrap.innerHTML=`
+     <div class="qhead">
+       <div class="qcheck" data-check="${id}">✓</div>
+       <span class="qtype ${qu.type}">${qu.type}</span>
+       <span class="qname">${qu.name}</span>
+       <span class="qtroph">🏆 ${TROPHY[qu.tier].toLocaleString()}</span>
+     </div>
+     <div class="qmeta">
+       <span class="stars">${'★'.repeat(qu.stars)}${'☆'.repeat(5-qu.stars)}</span>
+       <span>⏱ <b>${qu.time}</b></span>
+       <span>⭐ <b>${Math.round(TROPHY[qu.tier]/2)} XP</b></span>
+       ${qu.type==='boss'?'<span>⚡ <b>+1 Skill Point</b></span>':''}
+     </div>
+     <div class="expand-hint" data-exp="${id}">${qu.detail?'▾ Open the 25-part codex entry':''}</div>
+     ${qu.detail?renderDetail(qu):''}`;
+   body.appendChild(wrap);
+ });
+ // bind checks
+ body.querySelectorAll('[data-check]').forEach(c=>c.addEventListener('click',e=>{
+   e.stopPropagation();toggleQuest(c.dataset.check);
+ }));
+ body.querySelectorAll('[data-exp]').forEach(h=>h.addEventListener('click',()=>{
+   h.closest('.quest').classList.toggle('expanded');
+   h.textContent=h.closest('.quest').classList.contains('expanded')?'▴ Collapse codex entry':'▾ Open the 25-part codex entry';
+ }));
+ codex.querySelector('#cx-close').addEventListener('click',closeCodex);
+ document.getElementById('scrim').classList.add('open');
+}
+function renderDetail(qu){
+ const d=qu.detail;
+ return `<div class="qdetail">
+   <h6>Story</h6><div style="font-style:italic;color:var(--vellum-dim)">${d.story}</div>
+   <h6>Learning Objectives</h6><ul>${d.objectives.map(o=>`<li>${o}</li>`).join('')}</ul>
+   <h6>Why This Matters</h6><div class="why">${d.why}</div>
+   <h6>Syntax</h6><div>${d.syntax}</div>
+   <h6>Common Mistakes</h6><ul>${d.mistakes.map(o=>`<li>${o}</li>`).join('')}</ul>
+   <h6>Best Practices</h6><ul>${d.best.map(o=>`<li>${o}</li>`).join('')}</ul>
+   <h6>Mini Missions</h6>${d.missions.map(m=>`<div class="mission"><b>${m[0]}</b>${m[1]}</div>`).join('')}
+   <h6>Interview Questions</h6><ul>${d.interview.map(o=>`<li>${o}</li>`).join('')}</ul>
+   <h6>Completion Checklist</h6><ul>${d.checklist.map(o=>`<li>☐ ${o}</li>`).join('')}</ul>
+ </div>`;
+}
+function closeCodex(){document.getElementById('scrim').classList.remove('open')}
+document.getElementById('scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeCodex()});
+
+/* ---------------- TOGGLE + ECONOMY ---------------- */
+function toggleQuest(id){
+ const [aId,i]=id.split('.').map(Number);const ar=ARENAS[aId-1];const qu=ar.quests[i];
+ const wasDone=!!done[id];
+ if(wasDone){delete done[id]}else{done[id]=1}
+ localStorage.setItem(KEY,JSON.stringify(done));
+ // update modal row
+ const row=document.querySelector(`.quest[data-id="${id}"]`);
+ if(row)row.classList.toggle('done',!wasDone);
+ if(!wasDone)popToast(qu);
+ recompute();renderRoad();
+}
+
+function recompute(){
+ let troph=0,xp=0,sp=0,quests=0,arenasCleared=0;
+ ARENAS.forEach(ar=>{
+   ar.quests.forEach((qu,i)=>{
+     if(done[qid(ar.id,i)]){troph+=TROPHY[qu.tier];xp+=Math.round(TROPHY[qu.tier]/2);quests++;if(qu.type==='boss')sp++;}
+   });
+   if(arenaCleared(ar))arenasCleared++;
+ });
+ const lvl=Math.min(100,Math.floor(xp/1000)+1);
+ // badges: derive from milestones
+ let badges=0;
+ if(done['1.0'])badges++;                 // first print
+ if(done['4.0'])badges++;                 // first function
+ if(arenaCleared(ARENAS[1]))badges++;     // loop master
+ if(done['3.4'])badges++;                 // dict
+ if(done['6.0'])badges++;                 // class
+ if(arenaCleared(ARENAS[5]))badges++;     // inheritance lord
+ if(done['9.3'])badges++;                 // regex
+ if(arenaCleared(ARENAS[9]))badges++;     // automation
+ if(done['12.6'])badges++;                // api
+ if(arenaCleared(ARENAS[12]))badges++;    // db
+ if(troph>=100000)badges++;               // legend
+
+ set('hud-troph',troph.toLocaleString());set('hud-lvl',lvl);set('hud-sp',sp);set('hud-badge',badges);
+ set('p-troph',troph.toLocaleString());set('p-arena',arenasCleared);set('p-quest',quests);
+ document.getElementById('troph-fill').style.width=Math.min(100,troph/1000)+'%';
+ renderAchievements(troph,arenasCleared);
+}
+function set(id,v){const e=document.getElementById(id);if(e)e.textContent=v}
+
+/* ---------------- ACHIEVEMENTS ---------------- */
+function renderAchievements(troph,arenasCleared){
+ const got=[
+   done['1.0'], done['4.0'], arenaCleared(ARENAS[1]), done['3.4'], done['6.0'],
+   arenaCleared(ARENAS[5]), done['9.3'], arenaCleared(ARENAS[9]), done['12.6'],
+   arenaCleared(ARENAS[12]),
+   Object.keys(done).filter(k=>{const[a,i]=k.split('.').map(Number);return ARENAS[a-1]&&ARENAS[a-1].quests[i]&&ARENAS[a-1].quests[i].name.toLowerCase().includes('exception')||false}).length>0 && Object.keys(done).length>=10,
+   troph>=100000
+ ];
+ const grid=document.getElementById('ach-grid');grid.innerHTML='';
+ ACHIEVEMENTS.forEach((a,i)=>{
+   const el=document.createElement('div');el.className='ach'+(got[i]?' got':'');
+   el.innerHTML=`${got[i]?'<span class="seal">✓</span>':''}<div class="ic">${a[0]}</div><div class="nm">${a[1]}</div><div class="ds">${a[2]}</div>`;
+   grid.appendChild(el);
+ });
+}
+
+/* ---------------- TOAST ---------------- */
+let toastT;
+function popToast(qu){
+ const t=document.getElementById('toast');
+ document.getElementById('toast-t').textContent=qu.name.replace(/^[⚔👑]\s*/,'');
+ document.getElementById('toast-s').textContent=`+${TROPHY[qu.tier].toLocaleString()} 🏆  ·  +${Math.round(TROPHY[qu.tier]/2)} ⭐${qu.type==='boss'?'  ·  +1 ⚡':''}`;
+ t.querySelector('.ic').textContent=qu.type==='boss'?'⚔':qu.type==='secret'?'🗝':'🏆';
+ t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+/* ---------------- TEMPLATE GRID ---------------- */
+function renderTemplate(){
+ const g=document.getElementById('template-grid');
+ TEMPLATE.forEach((t,i)=>{
+   const el=document.createElement('div');el.className='s';
+   el.innerHTML=`<div class="num">${String(i+1).padStart(2,'0')}</div><h5>${t}</h5><p>${TEMPLATE_DESC[i]}</p>`;
+   g.appendChild(el);
+ });
+}
+
+/* ---------------- RESET ---------------- */
+document.getElementById('reset').addEventListener('click',()=>{
+ if(confirm('Reset all trophies, levels, and quest progress?')){done={};localStorage.removeItem(KEY);recompute();renderRoad();}
+});
+
+/* ---------------- INIT ---------------- */
+renderTemplate();renderRoad();recompute();
+</script>
